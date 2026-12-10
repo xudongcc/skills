@@ -2352,6 +2352,21 @@ class CodeReviewHardeningTests(unittest.TestCase):
                 os.environ.clear()
                 os.environ.update(old)
 
+    def test_codex_isolation_passes_project_trust_as_a_table(self) -> None:
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            workspace = root / "review.workspace"
+            workspace.mkdir()
+            flags = self.helper["codex_config_isolation_flags"](
+                workspace, root / "runtime"
+            )
+
+            workspace_key = json.dumps(str(workspace.resolve()), ensure_ascii=False)
+            self.assertIn(
+                f'projects={{{workspace_key}={{trust_level="untrusted"}}}}', flags
+            )
+            self.assertFalse(any(flag.startswith("projects.") for flag in flags))
+
     def test_codex_isolation_restricts_tool_environment(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
             root = Path(tempdir)
