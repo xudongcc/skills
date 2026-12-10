@@ -2864,16 +2864,13 @@ def write_json_temp(data: dict[str, Any], temp_root: Path) -> Path:
     return Path(handle.name)
 
 
-def toml_quoted_key_segment(value: str) -> str:
-    return json.dumps(value)
-
-
 def toml_inline_string_table(values: dict[str, str]) -> str:
     entries = ", ".join(f"{key}={json.dumps(value)}" for key, value in sorted(values.items()))
     return "{" + entries + "}"
 
 
-def codex_config_isolation_flags(repo: Path, runtime_root: Path) -> list[str]:
+def codex_config_isolation_flags(workspace: Path, runtime_root: Path) -> list[str]:
+    workspace_key = json.dumps(str(workspace.resolve()), ensure_ascii=False)
     tool_env = toml_inline_string_table(codex_tool_git_env())
     state_home = runtime_root / "state"
     log_dir = runtime_root / "log"
@@ -2897,7 +2894,8 @@ def codex_config_isolation_flags(repo: Path, runtime_root: Path) -> list[str]:
         "-c",
         "skills.config=[]",
         "-c",
-        f"projects.{toml_quoted_key_segment(str(repo.resolve()))}.trust_level=\"untrusted\"",
+        # Keep the path in the TOML value so Codex treats dots as part of the path.
+        f'projects={{{workspace_key}={{trust_level="untrusted"}}}}',
         "-c",
         'shell_environment_policy.inherit="core"',
         "-c",
