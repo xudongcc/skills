@@ -88,6 +88,33 @@ an unconditional deletion list.
 `extract --ci` can write files before returning its result. Use
 `extract --dry-run --ci` when the worktree must remain unchanged.
 
+## Protect dynamic keys during extraction
+
+Use the installed CLI to preview actual removals. It can recognize some
+template strings passed directly to `t()` while missing the same keys passed
+through a property such as `t(option.name)`. Keep ordinary literal calls and
+mappings that select messages based on application behavior.
+
+If the installed version supports `extract.preservePatterns`, derive exact
+keys from the active values and the same key builder the UI uses. For
+example, if the runtime uses `errorKey(code)` to produce `settings:errors.network`,
+pass the resulting list to `extract.preservePatterns`.
+
+```ts
+const activeErrorCodes = ["network", "forbidden"] as const;
+const errorKey = (code: string) => `settings:errors.${code}`;
+const preservePatterns = activeErrorCodes.map(errorKey);
+```
+
+Use the project's namespace and key separators. If the set is open-ended,
+limit any wildcard to the verified dynamic family. A namespace-wide wildcard
+can keep obsolete keys indefinitely. Preserve the existing cleanup policy.
+
+Preservation protects existing messages. Add translations for new keys in
+each relevant locale. Re-run `status --unused` and `extract --dry-run`. When
+testing cleanup, use a disposable copy to verify that current keys and their
+values survive and a retired key in the same family can still be removed.
+
 ## Update resources deliberately
 
 After source calls are correct, preview extraction and inspect its proposed
