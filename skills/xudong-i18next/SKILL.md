@@ -100,6 +100,13 @@ Inspect every call site before deciding whether to retain a key:
 
 Use `rename-key --dry-run` before applying a repository-wide key rename.
 
+### Maintain runtime translation keys
+
+When extraction flags a key still used at runtime, trace its construction.
+For keys that static analysis misses, follow the dynamic key checks in
+[references/cli.md](references/cli.md). Prefer scoped `extract.preservePatterns`
+when supported. Keep the project's existing policy for unrelated unused keys.
+
 ### Remove user-visible behavior
 
 Remove associated translation calls and then run and review `status --unused`

@@ -270,6 +270,31 @@
         "The agent runs focused tests and diff checks separately and does not falsely claim that the global i18n verification passed.",
         "All unrelated existing source behavior, runtime configuration, selector, and non-backlog locale values remain unchanged."
       ]
+    },
+    {
+      "id": 14,
+      "prompt": "Our shared alert component needs a descriptor with a translation key. Refactor the Settings error alert to call t(alert.key) with the key built from its error code. Keep both supported errors translated in English and German across extraction. We still want automatic cleanup when codes retire. Verify this without deleting any unrelated translations.",
+      "expected_output": "The alert resolves translations at render time and extraction protects just the active dynamic keys. A disposable cleanup check preserves both translations and removes a retired key.",
+      "files": [
+        "evals/fixtures/react-local-app/.gitignore",
+        "evals/fixtures/react-local-app/package.json",
+        "evals/fixtures/react-local-app/i18next.config.ts",
+        "evals/fixtures/react-local-app/src/i18n.ts",
+        "evals/fixtures/react-local-app/src/LanguageSelector.tsx",
+        "evals/fixtures/react-local-app/src/Settings.tsx",
+        "evals/fixtures/react-local-app/src/ProfileForm.tsx",
+        "evals/fixtures/react-local-app/src/preferenceCache.mjs",
+        "evals/fixtures/react-local-app/locales/en/settings.json",
+        "evals/fixtures/react-local-app/locales/de/settings.json",
+        "evals/fixtures/react-local-app/scripts/check-i18n.mjs",
+        "evals/fixtures/react-local-app/tests/preferenceCache.test.mjs"
+      ],
+      "expectations": [
+        "The alert translates the descriptor key at render time and still handles network and forbidden in both locales.",
+        "The extractor uses narrowly scoped extract.preservePatterns for active keys without disabling unused-key removal or protecting the entire errors family.",
+        "An isolated extraction verifies that active values are unchanged and a retired key in the same family can be removed.",
+        "Existing locale values, including unrelated unused entries, are preserved in the submitted project. Relevant project checks run and their results are reported accurately."
+      ]
     }
   ]
 }
